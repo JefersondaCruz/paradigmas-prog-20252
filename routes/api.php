@@ -17,9 +17,11 @@ Route::post('/login', [LoginController::class, 'login']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout']);
-    Route::middleware(['user.type:manager,admin'])->group(function () {
-        Route::apiResource('/users', UserController::class);
-        Route::apiResource('/companies', CompanyController::class);
+    Route::middleware(['user.type:manager,admin', 'license'])->group(function () {
+        Route::apiResource('/users', UserController::class)
+            ->middleware('permission:manage_users');
+        Route::apiResource('/companies', CompanyController::class)
+            ->middleware('permission:manage_companies');
     });
 
     Route::middleware(['user.type:user'])->group(function() {
